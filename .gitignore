@@ -1,0 +1,17 @@
+# Fichiers générés
+*.o
+*.exe
+*.tmp
+*.bak
+tests/test_unites
+data/*.tmp
+data/*.bak
+
+# Exceptions : l'exécutable Windows est fourni comme livrable
+!executable/bibliotheque.exe
+
+# Dossiers de l'espace de travail
+.cloud-attachments/
+.freebuff/
+outils-doc/
+_rapport.html
