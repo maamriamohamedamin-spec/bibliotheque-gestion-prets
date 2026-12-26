@@ -11,19 +11,12 @@ jobs:
       - name: Reconstruire les fichiers
         run: |
           set -e
-          if [ ! -d pieces ]; then
-            echo "aucun morceau"
-            exit 0
-          fi
-          for base in $(ls pieces | sed -E 's/__[0-9]+$//' | sort -u); do
-            cible=$(echo "$base" | tr '~' '/')
-            mkdir -p "$(dirname "$cible")"
-            cat pieces/${base}__* | tr -d '\r\n ' | base64 -d > "$cible"
-            echo "Reconstruit : $cible ($(wc -c < "$cible") octets)"
-          done
+          cat pieces/pack__* | tr -d '\r\n ' | base64 -d > /tmp/p.tar.gz
+          tar xzf /tmp/p.tar.gz -C .
           git config user.name "assembleur"
           git config user.email "assembleur@users.noreply.github.com"
           git add -A
           git rm -r --quiet --ignore-unmatch pieces
-          git commit -m "build: reconstruction des fichiers depuis les morceaux" || true
+          git rm --quiet --ignore-unmatch .github/workflows/assembler.yml
+          git commit -m "build: publication des sources, tests, docs et donnees"
           git push
