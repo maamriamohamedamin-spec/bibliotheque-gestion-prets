@@ -113,4 +113,48 @@ int main(int argc, char **argv)
     while (continuer) {
         ui_effacer_ecran();
         afficher_tableau_de_bord(premiere);
-        if (premiere
+        if (premiere) {
+            if (message_demarrage != NULL) {
+                if (demarrage_alerte)
+                    ui_avertissement("%s", message_demarrage);
+                else
+                    ui_info("%s", message_demarrage);
+            }
+        }
+        afficher_menu_principal();
+
+        if (!ui_saisir_entier("Votre choix", 0, 8, &choix))
+            break; /* fin de la saisie (Ctrl+D / Ctrl+Z) */
+        premiere = 0;
+
+        switch (choix) {
+        case 1: menu_livres(); break;
+        case 2: menu_adherents(); break;
+        case 3: prets_enregistrer_pret(); break;
+        case 4: prets_enregistrer_retour(); break;
+        case 5: prets_prolonger(); break;
+        case 6: prets_menu_suivi(); break;
+        case 7: menu_statistiques(); break;
+        case 8: menu_parametres(); break;
+        case 0: continuer = 0; break;
+        }
+    }
+
+    livre_synchroniser_disponibles();
+    if (fichier_sauvegarder_tout() != 0)
+        ui_erreur("Échec de l'enregistrement des données à la fermeture.");
+
+    ui_effacer_ecran();
+    printf("\n");
+    ui_panneau_debut("À BIENTÔT");
+    ui_panneau_ligne("Merci d'avoir utilisé l'application de la Bibliothèque Municipale.");
+    ui_panneau_ligne("Toutes les données sont enregistrées dans le dossier « data/ ».");
+    ui_panneau_fin();
+    printf("\n");
+
+    ui_restaurer();
+    pret_liberer();
+    adherent_liberer();
+    livre_liberer();
+    return 0;
+}

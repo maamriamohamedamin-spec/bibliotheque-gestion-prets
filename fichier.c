@@ -253,4 +253,200 @@ int fichier_sauvegarder_prets(void)
 /* Fichier texte : config.txt                                          */
 /* ------------------------------------------------------------------ */
 
-static 
+static char *supprimer_espaces(char *texte)
+{
+    char *fin;
+    while (*texte == ' ' || *texte == '\t')
+        texte++;
+    fin = texte + strlen(texte);
+    while (fin > texte && (fin[-1] == ' ' || fin[-1] == '\t' || fin[-1] == '\r' || fin[-1] == '\n'))
+        fin--;
+    *fin = '\0';
+    return texte;
+}
+
+int fichier_charger_config(void)
+{
+    FILE *f = fopen(CHEMIN_CONFIG, "r");
+    Config tmp;
+    char ligne[256];
+
+    config_defaut();
+    if (f == NULL)
+        return 0;
+    tmp = *config_get();
+    while (fgets(ligne, sizeof ligne, f) != NULL) {
+        char *p = supprimer_espaces(ligne);
+        char *egal;
+        char *valeur;
+
+        if (*p == '\0' || *p == '#')
+            continue;
+        egal = strchr(p, '=');
+        if (egal == NULL)
+            continue;
+        *egal = '\0';
+        valeur = supprimer_espaces(egal + 1);
+        p = supprimer_espaces(p);
+        if (strcmp(p, "duree_pret") == 0)
+            tmp.duree_pret = atoi(valeur);
+        else if (strcmp(p, "max_prets") == 0)
+            tmp.max_prets = atoi(valeur);
+        else if (strcmp(p, "duree_prolongation") == 0)
+            tmp.duree_prolongation = atoi(valeur);
+        else if (strcmp(p, "amende_jour") == 0)
+            tmp.amende_jour = atof(valeur);
+    }
+    fclose(f);
+    if (config_valider(&tmp, NULL, 0))
+        *config_get() = tmp;
+    else
+        config_defaut();
+    return 1;
+}
+
+int fichier_sauvegarder_config(void)
+{
+    char tmp[256], bak[256];
+    Config *c = config_get();
+    FILE *f;
+    int ok = 1;
+
+    if (preparer_ecriture(CHEMIN_CONFIG, tmp, sizeof tmp, bak, sizeof bak) != 0)
+        return -1;
+    f = fopen(tmp, "w");
+    if (f == NULL)
+        return -1;
+    if (fprintf(f, "# Paramètres de l'application de gestion des prêts\n"
+                   "# Modifiables depuis le menu 8. Paramètres\nduree_pret=%d\nmax_prets=%d\n"
+                   "duree_prolongation=%d\namende_jour=%.2f\n",
+                c->duree_pret, c->max_prets, c->duree_prolongation, c->amende_jour) < 0)
+        ok = 0;
+    if (fclose(f) != 0)
+        ok = 0;
+    if (!ok) {
+        remove(tmp);
+        return -1;
+    }
+    if (remplacer_fichier(tmp, CHEMIN_CONFIG) != 0) {
+        remove(tmp);
+        return -1;
+    }
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* API publique                                                        */
+/* ------------------------------------------------------------------ */
+
+int fichier_donnees_existent(void)
+{
+    return fichier_existe(CHEMIN_LIVRES) || fichier_existe(CHEMIN_ADHERENTS) || fichier_existe(CHEMIN_PRETS);
+}
+
+int fichier_sauvegarder_tout(void)
+{
+    int ok = 1;
+    if (fichier_sauvegarder_livres() != 0) ok = 0;
+    if (fichier_sauvegarder_adherents() != 0) ok = 0;
+    if (fichier_sauvegarder_prets() != 0) ok = 0;
+    if (fichier_sauvegarder_config() != 0) ok = 0;
+    return ok ? 0 : -1;
+}
+
+int fichier_charger_tout(void)
+{
+    int rl, ra, rp;
+
+    config_defaut();
+    rl = charger_livres();
+    ra = charger_adherents();
+    rp = charger_prets();
+    fichier_charger_config();
+
+    if (rl == 0 && ra == 0 && rp == 0)
+        return 0; /* premier lancement */
+    if (rl < 0 || ra < 0 || rp < 0)
+        return -1;
+    if (rl == 0)
+        return 0; /* catalogue absent : on repart du jeu d'exemple */
+    livre_synchroniser_disponibles();
+    return 1;
+}
+
+/* Jeu de données d'exemple (identique à la maquette, dates relatives à aujourd'hui). */
+void fichier_charger_exemple(void)
+{
+    static const struct {
+        int code;
+        const char *titre;
+        const char *auteur;
+        const char *categorie;
+        int annee;
+        int nb;
+    } livres[] = {
+        {101, "Les Misérables", "Victor Hugo", "Roman", 1862, 2},
+        {102, "L'Étranger", "Albert Camus", "Roman", 1942, 3},
+        {103, "Le Petit Prince", "A. de Saint-Exupéry", "Conte", 1943, 4},
+        {104, "Germinal", "Émile Zola", "Roman", 1885, 1},
+        {105, "Histoire de l'art", "E. H. Gombrich", "Art", 1950, 2},
+        {106, "Sapiens", "Yuval N. Harari", "Histoire", 2011, 2},
+        {107, "Les Fleurs du mal", "Charles Baudelaire", "Poésie", 1857, 1},
+        {108, "Introduction au langage C", "B. Kernighan", "Informatique", 1978, 3}};
+    static const struct {
+        int numero;
+        const char *nom;
+        const char *prenom;
+        const char *telephone;
+    } adherents[] = {
+        {1, "Ben Salah", "Amine", "20123456"},
+        {2, "Trabelsi", "Sarra", "98234567"},
+        {3, "Gharbi", "Karim", "55345678"},
+        {4, "Mansour", "Leila", "22456789"}};
+    Date t = date_du_jour();
+    size_t i;
+
+    livre_vider();
+    adherent_vider();
+    pret_vider();
+    config_defaut();
+
+    for (i = 0; i < sizeof livres / sizeof livres[0]; i++) {
+        Livre l;
+        memset(&l, 0, sizeof l);
+        l.code = livres[i].code;
+        snprintf(l.titre, sizeof l.titre, "%s", livres[i].titre);
+        snprintf(l.auteur, sizeof l.auteur, "%s", livres[i].auteur);
+        snprintf(l.categorie, sizeof l.categorie, "%s", livres[i].categorie);
+        l.annee = livres[i].annee;
+        l.nb_exemplaires = livres[i].nb;
+        l.nb_disponibles = livres[i].nb;
+        livre_ajouter(&l);
+    }
+    for (i = 0; i < sizeof adherents / sizeof adherents[0]; i++) {
+        Adherent a;
+        memset(&a, 0, sizeof a);
+        a.numero = adherents[i].numero;
+        snprintf(a.nom, sizeof a.nom, "%s", adherents[i].nom);
+        snprintf(a.prenom, sizeof a.prenom, "%s", adherents[i].prenom);
+        snprintf(a.telephone, sizeof a.telephone, "%s", adherents[i].telephone);
+        a.date_inscription = date_ajouter_jours(t, -200);
+        adherent_ajouter(&a);
+    }
+
+    {
+        /* Prêt 1 : en retard de 6 jours (Germinal, dernier exemplaire sorti). */
+        Pret p1 = {1, 104, 2, date_ajouter_jours(t, -20), date_ajouter_jours(t, -6), date_vide(), 0, 0};
+        /* Prêt 2 : échéance dans 2 jours. */
+        Pret p2 = {2, 101, 1, date_ajouter_jours(t, -12), date_ajouter_jours(t, 2), date_vide(), 0, 0};
+        /* Prêt 3 : en cours, 9 jours restants. */
+        Pret p3 = {3, 103, 3, date_ajouter_jours(t, -5), date_ajouter_jours(t, 9), date_vide(), 0, 0};
+        /* Prêt 4 : terminé (rendu à temps). */
+        Pret p4 = {4, 102, 4, date_ajouter_jours(t, -40), date_ajouter_jours(t, -26), date_ajouter_jours(t, -30), 0, 1};
+        pret_ajouter_exemple(&p1);
+        pret_ajouter_exemple(&p2);
+        pret_ajouter_exemple(&p3);
+        pret_ajouter_exemple(&p4);
+    }
+    livre_synchroniser_disponibles();
+}
