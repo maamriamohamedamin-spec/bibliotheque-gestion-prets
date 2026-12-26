@@ -96,14 +96,14 @@ static int preparer_ecriture(const char *chemin, char *tmp, size_t taille_tmp, c
     if (creer_dossier_donnees() != 0)
         return -1;
     snprintf(tmp, taille_tmp, "%s.tmp", chemin);
-    snprintf(bak, taille_bak, "%s.bak", chemin/
+    snprintf(bak, taille_bak, "%s.bak", chemin);
     if (fichier_existe(chemin))
         copier_fichier(chemin, bak);
     return 0;
 }
 
 /* ------------------------------------------------------------------ */
-/* Fichiers binaires : livres.dat, adherents.dat, prets.dat             */
+/* Fichiers binaires : livres.dat, adherents.dat, prets.dat            */
 /* ------------------------------------------------------------------ */
 
 static int ecrire_donnees(const char *chemin, const void *tableau, int nb, size_t taille_element)
