@@ -1,0 +1,6 @@
+# Paramètres de l'application de gestion des prêts
+# Modifiables depuis le menu 8. Paramètres
+duree_pret=14
+max_prets=3
+duree_prolongation=7
+amende_jour=0.50
