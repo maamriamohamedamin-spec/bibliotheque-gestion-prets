@@ -786,7 +786,8 @@ int ui_lire_ligne(char *buf, size_t taille)
     while (len > 0 && (buf[len - 1] == ' ' || buf[len - 1] == '\t'))
         buf[--len] = '\0';
 
-    /* En mode non interactif (tests, captures), on reproduit l'echo du terminal. */
+    /* Rappel a l'ecran de ce qui a ete saisi, meme quand l'entree
+       vient d'un pipe (captures, tests, sessions scriptes). */
     if (!g_stdin_tty) {
         fputs(buf, stdout);
         fputc('\n', stdout);
