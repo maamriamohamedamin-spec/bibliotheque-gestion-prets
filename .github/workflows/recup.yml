@@ -1,0 +1,33 @@
+name: Recuperer les sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  recup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruire main.c, stats.c et fichier.c
+        run: |
+          set -e
+          for base in main.c stats.c fichier.c; do
+            out=/tmp/${base}.b64
+            : > "$out"
+            c0=$(git log --all --format=%H --diff-filter=AM -- "pieces/${base}__01" | head -1)
+            git ls-tree --name-only "$c0" pieces/ | grep "^pieces/${base}__" | sort > /tmp/liste.txt
+            while read -r p; do
+              c=$(git log --all --format=%H --diff-filter=AM -- "$p" | head -1)
+              git show "$c:$p" | tr -d '\r\n ' >> "$out"
+            done < /tmp/liste.txt
+            base64 -d "$out" > "$base"
+            echo "$base : $(wc -c < "$base") octets"
+          done
+          git config user.name "recup"
+          git config user.email "recup@users.noreply.github.com"
+          git add main.c stats.c fichier.c
+          git rm --quiet --ignore-unmatch .github/workflows/recup.yml
+          git commit -m "build: recuperation de main.c, stats.c et fichier.c"
+          git push
