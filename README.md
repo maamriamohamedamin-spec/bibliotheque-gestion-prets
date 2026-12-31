@@ -168,3 +168,5 @@ Le détail des cas, les résultats obtenus et les extraits de sortie sont dans [
 | [`docs/PRESENTATION_SOUTENANCE.md`](docs/PRESENTATION_SOUTENANCE.md) | Plan de soutenance (10 minutes, répartition de la parole) |
 
 **Lien du dépôt GitHub :** <https://github.com/maamriamohamedamin-spec/bibliotheque-gestion-prets>
+
+**Version web (bonus, maquette interactive HTML/CSS/JS) :** <https://github.com/maamriamohamedamin-spec/bibliotheque-municipale-web> — démo en ligne : <https://maamriamohamedamin-spec.github.io/bibliotheque-municipale-web/>
