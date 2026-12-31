@@ -430,19 +430,21 @@ void fichier_charger_exemple(void)
         snprintf(a.nom, sizeof a.nom, "%s", adherents[i].nom);
         snprintf(a.prenom, sizeof a.prenom, "%s", adherents[i].prenom);
         snprintf(a.telephone, sizeof a.telephone, "%s", adherents[i].telephone);
-        a.date_inscription = date_ajouter_jours(t, -200);
+        a.date_inscription = date_ajouter_jours(t, -248); /* 27/04/2026 le 31/12/2026 */
         adherent_ajouter(&a);
     }
 
     {
-        /* Prêt 1 : en retard de 6 jours (Germinal, dernier exemplaire sorti). */
-        Pret p1 = {1, 104, 2, date_ajouter_jours(t, -20), date_ajouter_jours(t, -6), date_vide(), 0, 0};
-        /* Prêt 2 : échéance dans 2 jours. */
-        Pret p2 = {2, 101, 1, date_ajouter_jours(t, -12), date_ajouter_jours(t, 2), date_vide(), 0, 0};
-        /* Prêt 3 : en cours, 9 jours restants. */
-        Pret p3 = {3, 103, 3, date_ajouter_jours(t, -5), date_ajouter_jours(t, 9), date_vide(), 0, 0};
-        /* Prêt 4 : terminé (rendu à temps). */
-        Pret p4 = {4, 102, 4, date_ajouter_jours(t, -40), date_ajouter_jours(t, -26), date_ajouter_jours(t, -30), 0, 1};
+        /* Jeu de données calqué sur les captures de la maquette (31/12/2026) :
+           trois prêts en retard (54, 46 et 39 jours) et un prêt terminé. */
+        /* Prêt 1 : Germinal, Sarra Trabelsi, en retard de 54 jours. */
+        Pret p1 = {1, 104, 2, date_ajouter_jours(t, -68), date_ajouter_jours(t, -54), date_vide(), 0, 0};
+        /* Prêt 2 : Les Misérables, Amine Ben Salah, en retard de 46 jours. */
+        Pret p2 = {2, 101, 1, date_ajouter_jours(t, -60), date_ajouter_jours(t, -46), date_vide(), 0, 0};
+        /* Prêt 3 : Le Petit Prince, Karim Gharbi, en retard de 39 jours. */
+        Pret p3 = {3, 103, 3, date_ajouter_jours(t, -53), date_ajouter_jours(t, -39), date_vide(), 0, 0};
+        /* Prêt 4 : L'Étranger, Leila Mansour, terminé (rendu à temps). */
+        Pret p4 = {4, 102, 4, date_ajouter_jours(t, -88), date_ajouter_jours(t, -74), date_ajouter_jours(t, -78), 0, 1};
         pret_ajouter_exemple(&p1);
         pret_ajouter_exemple(&p2);
         pret_ajouter_exemple(&p3);

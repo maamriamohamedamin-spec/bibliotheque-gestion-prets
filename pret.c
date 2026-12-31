@@ -614,7 +614,7 @@ void prets_afficher_alertes(void)
     const Pret **tab = NULL;
     const Pret **retards = NULL, **echeances = NULL;
     int n, i, nb_retards = 0, nb_echeances = 0;
-    char titre_panneau[160];
+    char date[64];
 
     tab = collecter_actifs(&n);
     if (tab != NULL) {
@@ -636,67 +636,39 @@ void prets_afficher_alertes(void)
         }
     }
 
-    snprintf(titre_panneau, sizeof titre_panneau, "ALERTES DU JOUR  ·  %d retard%s  ·  %d échéance%s proche%s",
-             nb_retards, nb_retards > 1 ? "s" : "", nb_echeances, nb_echeances > 1 ? "s" : "",
-             nb_echeances > 1 ? "s" : "");
-    ui_panneau_debut(titre_panneau);
+    ui_section("ALERTES DU JOUR");
+    date_formater_longue(date_du_jour(), date, sizeof date);
+    printf("  %s%s%s\n", ui_gris(), date, ui_reset());
 
-    if (nb_retards == 0 && nb_echeances == 0) {
-        const char *segs[2] = {"● ", "Aucun retard ni échéance proche. Tout est à jour."};
-        const char *styles[2] = {ui_vert(), ui_vert()};
-        ui_panneau_segments(segs, styles, 2);
-    }
+    if (nb_retards == 0 && nb_echeances == 0)
+        ui_alerte("✓", "Aucun retard ni échéance proche.", NULL, ui_vert(), ui_fond_vert());
     for (i = 0; i < nb_retards && i < 4; i++) {
         const Pret *p = retards[i];
-        char titre[160], nom[96], retard[64], amende[96], montant[32];
-        const char *segs[7];
-        const char *styles[7];
-
+        char titre[160], nom[96], reste[256];
         texte_livre(p->code_livre, titre, sizeof titre);
         adherent_nom_complet(p->numero_adherent, nom, sizeof nom);
-        snprintf(retard, sizeof retard, "%d jour(s) de retard", pret_retard_jours(p));
-        ui_formater_euros(pret_amende(p), montant, sizeof montant);
-        snprintf(amende, sizeof amende, "  ·  amende %s", montant);
-        segs[0] = "● "; styles[0] = ui_rouge();
-        segs[1] = titre; styles[1] = ui_or_clair();
-        segs[2] = " — "; styles[2] = ui_gris();
-        segs[3] = nom; styles[3] = ui_texte();
-        segs[4] = " : "; styles[4] = ui_gris();
-        segs[5] = retard; styles[5] = ui_rouge();
-        segs[6] = amende; styles[6] = ui_gris();
-        ui_panneau_segments(segs, styles, 7);
+        snprintf(reste, sizeof reste, "%s : %d jour(s) de retard", nom, pret_retard_jours(p));
+        ui_alerte("⚠", titre, reste, ui_rouge(), ui_fond_rouge());
     }
     if (nb_retards > 4) {
         char ligne[128];
-        snprintf(ligne, sizeof ligne, "  … et %d autre(s) prêt(s) en retard (menu 6 · Prêts en retard).", nb_retards - 4);
-        ui_panneau_ligne_c(ligne, ui_rouge());
+        snprintf(ligne, sizeof ligne, "… et %d autre(s) prêt(s) en retard (menu 6 · Prêts en retard).", nb_retards - 4);
+        ui_info("%s", ligne);
     }
     for (i = 0; i < nb_echeances && i < 4; i++) {
         const Pret *p = echeances[i];
-        char titre[160], nom[96], date_txt[16], dispo[64], echeance[128];
-        const char *segs[7];
-        const char *styles[7];
-
+        char titre[160], nom[96], date_txt[16], reste[256];
         texte_livre(p->code_livre, titre, sizeof titre);
         adherent_nom_complet(p->numero_adherent, nom, sizeof nom);
         date_formater(p->date_retour_prevue, date_txt, sizeof date_txt);
-        snprintf(echeance, sizeof echeance, "à rendre le %s", date_txt);
-        snprintf(dispo, sizeof dispo, "  ·  %d j restants", pret_jours_restants(p));
-        segs[0] = "● "; styles[0] = ui_jaune();
-        segs[1] = titre; styles[1] = ui_or_clair();
-        segs[2] = " — "; styles[2] = ui_gris();
-        segs[3] = nom; styles[3] = ui_texte();
-        segs[4] = " : "; styles[4] = ui_gris();
-        segs[5] = echeance; styles[5] = ui_jaune();
-        segs[6] = dispo; styles[6] = ui_gris();
-        ui_panneau_segments(segs, styles, 7);
+        snprintf(reste, sizeof reste, "%s : à rendre le %s", nom, date_txt);
+        ui_alerte("◷", titre, reste, ui_jaune(), ui_fond_jaune());
     }
     if (nb_echeances > 4) {
         char ligne[128];
-        snprintf(ligne, sizeof ligne, "  … et %d autre(s) échéance(s) proche(s) (voir menu 6).", nb_echeances - 4);
-        ui_panneau_ligne_c(ligne, ui_jaune());
+        snprintf(ligne, sizeof ligne, "… et %d autre(s) échéance(s) proche(s) (voir menu 6).", nb_echeances - 4);
+        ui_info("%s", ligne);
     }
-    ui_panneau_fin();
 
     free(tab);
     free(retards);
@@ -859,7 +831,7 @@ void prets_enregistrer_pret(void)
     char msg[256];
 
     ui_effacer_ecran();
-    ui_entete_compact();
+    ui_nav("Prêts");
     ui_section("ENREGISTRER UN PRÊT");
     ui_info("Choisissez un livre disponible puis l'adhérent. Les règles sont vérifiées automatiquement.");
 
@@ -957,7 +929,7 @@ void prets_enregistrer_retour(void)
     char msg[256];
 
     ui_effacer_ecran();
-    ui_entete_compact();
+    ui_nav("Prêts");
     ui_section("ENREGISTRER UN RETOUR");
     ui_info("Repérez le prêt dans la liste, puis saisissez son numéro.");
     afficher_table_actifs();
@@ -1051,7 +1023,7 @@ void prets_prolonger(void)
     char msg[256];
 
     ui_effacer_ecran();
-    ui_entete_compact();
+    ui_nav("Prêts");
     ui_section("PROLONGER UN PRÊT");
     ui_info("Un prêt ne peut être prolongé qu'une seule fois, et jamais s'il est en retard.");
     afficher_table_actifs();
@@ -1101,7 +1073,7 @@ void prets_menu_suivi(void)
     int choix;
     for (;;) {
         ui_effacer_ecran();
-        ui_entete_compact();
+        ui_nav("Prêts");
         ui_section("PRÊTS EN COURS / RETARDS / ÉCHÉANCES");
         ui_panneau_debut("SUIVI DES PRÊTS");
         ui_panneau_item("1", "Tous les prêts en cours", "Jours restants, classés par date de retour");
@@ -1117,35 +1089,35 @@ void prets_menu_suivi(void)
         switch (choix) {
         case 1:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Prêts");
             ui_section("PRÊTS EN COURS");
             afficher_table_actifs();
             ui_pause();
             break;
         case 2:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Prêts");
             ui_section("PRÊTS EN RETARD");
             lister_retards();
             ui_pause();
             break;
         case 3:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Prêts");
             ui_section("ÉCHÉANCES PROCHES (3 JOURS OU MOINS)");
             lister_echeances();
             ui_pause();
             break;
         case 4:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Prêts");
             ui_section("PRÊTS TERMINÉS");
             lister_termines();
             ui_pause();
             break;
         case 5:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Prêts");
             ui_section("ALERTES DU JOUR");
             prets_afficher_alertes();
             ui_pause();

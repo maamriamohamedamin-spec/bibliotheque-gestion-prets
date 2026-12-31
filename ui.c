@@ -116,6 +116,15 @@ const char *ui_fond_navy(void)  { return style(g_couleurs, "\x1b[48;2;15;31;61m"
 const char *ui_fond_navy2(void) { return style(g_couleurs, "\x1b[48;2;28;52;97m"); }
 const char *ui_fond_carte(void) { return style(g_couleurs, "\x1b[48;2;21;29;48m"); }
 const char *ui_fond_or(void)    { return style(g_couleurs, "\x1b[48;2;200;162;74m"); }
+const char *ui_fond_rouge(void) { return style(g_couleurs, "\x1b[48;2;58;23;19m"); }
+const char *ui_fond_jaune(void) { return style(g_couleurs, "\x1b[48;2;51;40;14m"); }
+const char *ui_fond_vert(void)  { return style(g_couleurs, "\x1b[48;2;18;48;31m"); }
+
+/* Fin du gras sans effacer les couleurs. */
+static const char *sans_gras(void)
+{
+    return g_couleurs ? "\x1b[22m" : "";
+}
 
 /* ------------------------------------------------------------------ */
 /* Outils texte UTF-8                                                  */
@@ -310,11 +319,22 @@ static void banniere_ligne_vide(void)
     printf("%s%s║%s\n", ui_reset(), ui_or(), ui_reset());
 }
 
+/* Rangee de 9 livres colores (couleurs de la maquette) sur une planche d'or. */
 void ui_banniere(void)
 {
-    static const int largeurs[8] = {4, 3, 5, 3, 4, 5, 3, 4};
-    static const int hauteurs[8] = {3, 2, 3, 2, 3, 3, 2, 3};
-    static const int couleurs[8] = {0, 1, 2, 3, 4, 5, 6, 7};
+    static const int largeurs[9] = {4, 4, 4, 4, 4, 4, 4, 4, 3};
+    static const int hauteurs[9] = {3, 4, 3, 4, 3, 4, 3, 4, 2};
+    static const char *codes[9] = {
+        "\x1b[38;2;47;90;168m",   /* bleu   */
+        "\x1b[38;2;200;162;74m",  /* or     */
+        "\x1b[38;2;138;47;69m",   /* grenat */
+        "\x1b[38;2;61;143;120m",  /* vert   */
+        "\x1b[38;2;232;220;192m", /* crème  */
+        "\x1b[38;2;71;99;156m",   /* ardoise*/
+        "\x1b[38;2;185;121;47m",  /* ocre   */
+        "\x1b[38;2;31;62;115m",   /* marine */
+        "\x1b[38;2;122;74;160m"   /* violet */
+    };
     int i, r;
 
     printf("%s╔", ui_or());
@@ -323,54 +343,59 @@ void ui_banniere(void)
     printf("╗%s\n", ui_reset());
 
     banniere_ligne_vide();
-    banniere_ligne_centre("E S P A C E   A G E N T   ·   G E S T I O N   D E S   P R Ê T S", 1, ui_or());
+    banniere_ligne_centre("ESPACE AGENT · GESTION DES PRÊTS", 1, ui_or());
     banniere_ligne_vide();
-    banniere_ligne_centre("B I B L I O T H È Q U E   M U N I C I P A L E", 1, ui_or_clair());
-    banniere_ligne_centre("Application de gestion des prêts de livres", 0, ui_texte());
-    banniere_ligne_vide();
-    banniere_ligne_centre("« Chaque livre à sa place, chaque retour dans les temps. »", 0, ui_gris());
+    banniere_ligne_centre("Chaque livre à sa place, chaque retour dans les temps.", 1, ui_or_clair());
+    banniere_ligne_centre("Suivez les livres, les adhérents, les prêts et les retards depuis un seul", 0, ui_texte());
+    banniere_ligne_centre("tableau de bord clair et fiable.", 0, ui_texte());
     banniere_ligne_vide();
 
-    /* Etagere de livres colores (trois rangees). */
-    for (r = 0; r < 3; r++) {
-        int largeur_etagere = 7;
+    /* Deux boutons : « Enregistrer un prêt » (or) et « Parcourir le catalogue » (bleu nuit). */
+    {
+        const char *b1 = " Enregistrer un prêt ";
+        const char *b2 = " Parcourir le catalogue ";
+        int total = ui_longueur(b1) + 3 + ui_longueur(b2);
+        int marge = (UI_LARGEUR - 2 - total) / 2;
+
+        printf("%s║%s", ui_or(), ui_fond_navy());
+        espaces(marge);
+        printf("%s%s%s%s%s", ui_fond_or(), ui_gras(), ui_or_fonce(), b1, ui_fond_navy());
+        espaces(3);
+        printf("%s%s%s%s%s", ui_fond_navy2(), ui_gras(), ui_texte(), b2, ui_fond_navy());
+        espaces(UI_LARGEUR - 2 - marge - total);
+        printf("%s%s║%s\n", ui_reset(), ui_or(), ui_reset());
+    }
+    banniere_ligne_vide();
+
+    /* Etagere : neuf livres de hauteurs differentes, alignes sur la planche. */
+    for (r = 0; r < 4; r++) {
+        int largeur_etagere = 8;
         int marge;
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < 9; i++)
             largeur_etagere += largeurs[i];
         marge = (UI_LARGEUR - 2 - largeur_etagere) / 2;
 
         printf("%s║%s", ui_or(), ui_fond_navy());
         espaces(marge);
-        for (i = 0; i < 8; i++) {
-            const char *style_livre = ui_or();
-            switch (couleurs[i]) {
-            case 0: style_livre = ui_or(); break;
-            case 1: style_livre = ui_bleu(); break;
-            case 2: style_livre = ui_rouge(); break;
-            case 3: style_livre = ui_turquoise(); break;
-            case 4: style_livre = ui_creme(); break;
-            case 5: style_livre = ui_violet(); break;
-            case 6: style_livre = ui_jaune(); break;
-            default: style_livre = ui_bleu(); break;
-            }
-            if (r >= 3 - hauteurs[i]) {
-                int k;
-                printf("%s", style_livre);
+        for (i = 0; i < 9; i++) {
+            int k;
+            if (r >= 4 - hauteurs[i]) {
+                printf("%s", style(g_couleurs, codes[i]));
                 for (k = 0; k < largeurs[i]; k++)
                     printf("█");
+                printf("%s", ui_fond_navy());
             } else {
                 espaces(largeurs[i]);
             }
-            if (i < 7)
-                putchar(' '); /* le fond navy et la couleur restent actifs */
+            if (i < 8)
+                putchar(' ');
         }
-        printf("%s", ui_fond_navy());
         espaces(UI_LARGEUR - 2 - marge - largeur_etagere);
         printf("%s%s║%s\n", ui_reset(), ui_or(), ui_reset());
     }
     {
-        /* Planche de l'etagere. */
-        int largeur_planche = 48;
+        /* Planche de l'etagere, doree. */
+        int largeur_planche = 53;
         int marge = (UI_LARGEUR - 2 - largeur_planche) / 2;
         printf("%s║%s", ui_or(), ui_fond_navy());
         espaces(marge);
@@ -387,6 +412,175 @@ void ui_banniere(void)
     for (i = 0; i < UI_LARGEUR - 2; i++)
         printf("═");
     printf("╝%s\n", ui_reset());
+}
+
+/* Barre de navigation : marque a gauche, onglets a droite, onglet actif en or. */
+void ui_nav(const char *actif)
+{
+    static const char *onglets[5] = {"Accueil", "Livres", "Adhérents", "Prêts", "Paramètres"};
+    int i, gauche = 2 + 2 + 1 + 23;
+    int droite = 2;
+
+    for (i = 0; i < 5; i++)
+        droite += ui_longueur(onglets[i]) + 2;
+    droite += 4; /* un espace entre les onglets */
+
+    printf("%s  %s▐▌%s %s%s%s", ui_fond_navy(), ui_or(), ui_fond_navy(), ui_gras(), ui_texte(), "Bibliothèque Municipale");
+    if (UI_LARGEUR - gauche - droite > 0)
+        espaces(UI_LARGEUR - gauche - droite);
+    for (i = 0; i < 5; i++) {
+        if (actif != NULL && strcmp(actif, onglets[i]) == 0)
+            printf("%s%s%s %s %s%s", ui_fond_or(), ui_gras(), ui_or_fonce(), onglets[i], ui_reset(), ui_fond_navy());
+        else
+            printf("%s %s %s", ui_texte(), onglets[i], ui_fond_navy());
+        if (i < 4)
+            putchar(' ');
+    }
+    espaces(2);
+    printf("%s\n", ui_reset());
+    printf("%s", ui_or());
+    for (i = 0; i < UI_LARGEUR; i++)
+        printf("━");
+    printf("%s\n", ui_reset());
+}
+
+/* Pied de page de l'application. */
+void ui_pied(void)
+{
+    const char *texte = "© 2026 Bibliothèque Municipale · Gestion des prêts · Données conservées sur cet appareil";
+    int marge = (UI_LARGEUR - ui_longueur(texte)) / 2;
+
+    printf("\n");
+    if (marge > 0)
+        espaces(marge);
+    printf("%s%s%s\n", ui_gris(), texte, ui_reset());
+}
+
+/* Decoupe un texte en lignes de « largeur » caracteres au plus (coupe aux espaces). */
+static int decouper_mots(const char *texte, int largeur, char lignes[][64], int max_lignes)
+{
+    const char *p = texte != NULL ? texte : "";
+    char courante[64] = "";
+    int n = 0;
+
+    while (*p != '\0' && n < max_lignes) {
+        char mot[64];
+        int lm = 0;
+        while (*p == ' ')
+            p++;
+        if (*p == '\0')
+            break;
+        while (*p != '\0' && *p != ' ' && lm < 63)
+            mot[lm++] = *p++;
+        mot[lm] = '\0';
+        if (courante[0] == '\0') {
+            snprintf(courante, sizeof courante, "%s", mot);
+        } else if (ui_longueur(courante) + 1 + ui_longueur(mot) <= largeur) {
+            strncat(courante, " ", sizeof courante - strlen(courante) - 1);
+            strncat(courante, mot, sizeof courante - strlen(courante) - 1);
+        } else {
+            snprintf(lignes[n++], 64, "%s", courante);
+            snprintf(courante, sizeof courante, "%s", mot);
+        }
+    }
+    if (courante[0] != '\0' && n < max_lignes)
+        snprintf(lignes[n++], 64, "%s", courante);
+    return n;
+}
+
+/* Bandeau d'alerte colore (rouge = retard, jaune = echeance, vert = a jour). */
+void ui_alerte(const char *symbole, const char *titre, const char *reste,
+               const char *style, const char *fond)
+{
+    const int largeur = UI_LARGEUR - 4;
+    const char *sym = symbole != NULL ? symbole : "";
+    const char *tit = titre != NULL ? titre : "";
+    char r[512];
+
+    if (reste != NULL && reste[0] != '\0') {
+        int place = largeur - (1 + ui_longueur(sym) + 1 + ui_longueur(tit) + 3);
+        int lr;
+        if (place < 1) place = 1;
+        ui_tronquer(reste, r, sizeof r, place);
+        lr = ui_longueur(r);
+        printf("  %s %s%s %s%s%s%s — %s%s", fond, style, sym, ui_gras(), tit, sans_gras(), style, r, "");
+        espaces(largeur - (1 + ui_longueur(sym) + 1 + ui_longueur(tit) + 3 + lr));
+        printf("%s\n", ui_reset());
+    } else {
+        int l = 1 + ui_longueur(sym) + 1 + ui_longueur(tit);
+        if (l > largeur) {
+            int place = largeur - (1 + ui_longueur(sym) + 1);
+            ui_tronquer(tit, r, sizeof r, place > 0 ? place : 1);
+            printf("  %s %s%s %s%s%s", fond, style, sym, ui_gras(), r, sans_gras());
+            l = 1 + ui_longueur(sym) + 1 + ui_longueur(r);
+        } else {
+            printf("  %s %s%s %s%s%s", fond, style, sym, ui_gras(), tit, sans_gras());
+        }
+        espaces(largeur - l);
+        printf("%s\n", ui_reset());
+    }
+}
+
+/* Trois cartes de presentation (accueil). */
+void ui_atouts(void)
+{
+    static const char *titres[3] = {"▣ Catalogue maîtrisé", "◷ Échéances automatiques", "◈ Règles contrôlées"};
+    static const char *textes[3] = {
+        "Codes uniques, exemplaires et disponibilité en temps réel.",
+        "Date de retour calculée, retards et rappels à 3 jours.",
+        "Maximum de prêts, adhérent en retard, prolongation unique."
+    };
+    const int largeur = 30, interieur = 28;
+    int marge = (UI_LARGEUR - (3 * largeur + 2)) / 2;
+    char lignes[3][4][64];
+    int nb[3], maxl = 0, i, j, k;
+
+    if (marge < 0)
+        marge = 0;
+    for (i = 0; i < 3; i++) {
+        nb[i] = decouper_mots(textes[i], interieur, lignes[i], 4);
+        if (nb[i] > maxl)
+            maxl = nb[i];
+    }
+    printf("\n");
+    for (i = 0; i < 3; i++) {
+        if (i == 0) espaces(marge); else putchar(' ');
+        printf("%s┌", ui_bord());
+        for (k = 0; k < largeur - 2; k++) printf("─");
+        printf("┐%s", ui_reset());
+    }
+    putchar('\n');
+    for (i = 0; i < 3; i++) {
+        char t[64];
+        if (i == 0) espaces(marge); else putchar(' ');
+        printf("%s│%s", ui_bord(), ui_reset());
+        ui_completer(titres[i], interieur - 1, 0, t, sizeof t);
+        printf(" %s%s%s%s", ui_gras(), ui_or_clair(), t, ui_reset());
+        printf("%s│%s", ui_bord(), ui_reset());
+    }
+    putchar('\n');
+    for (j = 0; j < maxl; j++) {
+        for (i = 0; i < 3; i++) {
+            char t[64];
+            if (i == 0) espaces(marge); else putchar(' ');
+            printf("%s│%s", ui_bord(), ui_reset());
+            if (j < nb[i]) {
+                ui_completer(lignes[i][j], interieur - 1, 0, t, sizeof t);
+                printf(" %s%s%s", ui_gris(), t, ui_reset());
+            } else {
+                espaces(interieur);
+            }
+            printf("%s│%s", ui_bord(), ui_reset());
+        }
+        putchar('\n');
+    }
+    for (i = 0; i < 3; i++) {
+        if (i == 0) espaces(marge); else putchar(' ');
+        printf("%s└", ui_bord());
+        for (k = 0; k < largeur - 2; k++) printf("─");
+        printf("┘%s", ui_reset());
+    }
+    putchar('\n');
 }
 
 void ui_entete_compact(void)
@@ -433,70 +627,66 @@ void ui_cartes(const char *titres[], const char *valeurs[], const char *legendes
     const int largeur = 18;
     int total = nb * largeur + (nb - 1);
     int marge = (UI_LARGEUR - total) / 2;
-    int i;
+    char lignes[16][3][64];
+    int nb_lignes[16], maxl = 1, i, j, k;
 
+    (void)titres;
     if (marge < 0)
         marge = 0;
     for (i = 0; i < nb; i++) {
-        if (i == 0)
-            espaces(marge);
-        else
-            putchar(' ');
-        printf("%s┌", styles[i]);
-        for (int k = 0; k < largeur - 2; k++) printf("─");
+        nb_lignes[i] = decouper_mots(legendes[i], 14, lignes[i], 3);
+        if (nb_lignes[i] > maxl)
+            maxl = nb_lignes[i];
+    }
+    /* Bord superieur. */
+    for (i = 0; i < nb; i++) {
+        if (i == 0) espaces(marge); else putchar(' ');
+        printf("%s┌", ui_bord());
+        for (k = 0; k < largeur - 2; k++) printf("─");
         printf("┐%s", ui_reset());
     }
     putchar('\n');
+    /* Valeur mise en avant. */
     for (i = 0; i < nb; i++) {
-        if (i == 0) espaces(marge); else putchar(' ');
-        printf("%s│%s", styles[i], ui_reset());
-        {
-            char centre[64];
-            int lg = ui_longueur(titres[i]);
-            int gauche = (largeur - 2 - lg) / 2;
-            if (gauche < 0) gauche = 0;
-            espaces(gauche);
-            ui_tronquer(titres[i], centre, sizeof centre, largeur - 2 - gauche);
-            printf("%s%s%s%s", ui_gras(), ui_gris(), centre, ui_reset());
-            espaces(largeur - 2 - gauche - ui_longueur(centre));
-        }
-        printf("%s│%s", styles[i], ui_reset());
-    }
-    putchar('\n');
-    for (i = 0; i < nb; i++) {
-        int lg, gauche;
         char centre[64];
+        int lg = ui_longueur(valeurs[i]);
+        int gauche = (largeur - 2 - lg) / 2;
         if (i == 0) espaces(marge); else putchar(' ');
-        printf("%s│%s", styles[i], ui_reset());
-        lg = ui_longueur(valeurs[i]);
-        gauche = (largeur - 2 - lg) / 2;
+        printf("%s│%s", ui_bord(), ui_reset());
         if (gauche < 0) gauche = 0;
         espaces(gauche);
         ui_tronquer(valeurs[i], centre, sizeof centre, largeur - 2 - gauche);
         printf("%s%s%s%s", ui_gras(), styles[i], centre, ui_reset());
         espaces(largeur - 2 - gauche - ui_longueur(centre));
-        printf("%s│%s", styles[i], ui_reset());
+        printf("%s│%s", ui_bord(), ui_reset());
     }
     putchar('\n');
-    for (i = 0; i < nb; i++) {
-        int lg, gauche;
-        char centre[64];
-        if (i == 0) espaces(marge); else putchar(' ');
-        printf("%s│%s", styles[i], ui_reset());
-        lg = ui_longueur(legendes[i]);
-        gauche = (largeur - 2 - lg) / 2;
-        if (gauche < 0) gauche = 0;
-        espaces(gauche);
-        ui_tronquer(legendes[i], centre, sizeof centre, largeur - 2 - gauche);
-        printf("%s%s%s", ui_gris(), centre, ui_reset());
-        espaces(largeur - 2 - gauche - ui_longueur(centre));
-        printf("%s│%s", styles[i], ui_reset());
+    /* Legende sur une ou deux lignes. */
+    for (j = 0; j < maxl; j++) {
+        for (i = 0; i < nb; i++) {
+            char centre[64];
+            if (i == 0) espaces(marge); else putchar(' ');
+            printf("%s│%s", ui_bord(), ui_reset());
+            if (j < nb_lignes[i]) {
+                int lg = ui_longueur(lignes[i][j]);
+                int gauche = (largeur - 2 - lg) / 2;
+                if (gauche < 0) gauche = 0;
+                espaces(gauche);
+                ui_tronquer(lignes[i][j], centre, sizeof centre, largeur - 2 - gauche);
+                printf("%s%s%s", ui_gris(), centre, ui_reset());
+                espaces(largeur - 2 - gauche - ui_longueur(centre));
+            } else {
+                espaces(largeur - 2);
+            }
+            printf("%s│%s", ui_bord(), ui_reset());
+        }
+        putchar('\n');
     }
-    putchar('\n');
+    /* Bord inferieur. */
     for (i = 0; i < nb; i++) {
         if (i == 0) espaces(marge); else putchar(' ');
-        printf("%s└", styles[i]);
-        for (int k = 0; k < largeur - 2; k++) printf("─");
+        printf("%s└", ui_bord());
+        for (k = 0; k < largeur - 2; k++) printf("─");
         printf("┘%s", ui_reset());
     }
     putchar('\n');

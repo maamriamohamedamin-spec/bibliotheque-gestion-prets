@@ -20,6 +20,8 @@
 | ![Catalogue](rapport/captures/livres.png) | ![Prêt](rapport/captures/pret.png) |
 | **Retour avec amende** | **Statistiques** |
 | ![Retour](rapport/captures/retour.png) | ![Statistiques](rapport/captures/stats.png) |
+| **Prêts en retard** | **Prêts en cours** |
+| ![Retards](rapport/captures/retards.png) | ![Prêts en cours](rapport/captures/encours.png) |
 
 ---
 
@@ -101,8 +103,8 @@ Le menu principal reprend exactement la structure du cahier des charges :
 0. Quitter
 ```
 
-- Au démarrage, le **tableau de bord** affiche les indicateurs clés (titres, adhérents, prêts en cours, échéances ≤ 3 jours, retards) et les **alertes du jour**.
-- Au tout premier lancement, un **jeu de données d'exemple** est créé automatiquement dans `data/` (8 livres, 4 adhérents, 4 prêts dont 1 en retard et 1 échéance proche).
+- Au démarrage, le **tableau de bord** reprend la maquette : bandeau d'accueil, barre de navigation, indicateurs clés (titres au catalogue, adhérents inscrits, prêts en cours, échéances sous 3 jours, prêts en retard), **alertes du jour** et cartes de présentation, puis le menu principal.
+- Au tout premier lancement, un **jeu de données d'exemple** est créé automatiquement dans `data/` (8 livres, 4 adhérents, 4 prêts dont 3 en retard et 1 prêt terminé, comme sur la maquette).
 - Chaque saisie est contrôlée (nombres, longueurs, dates) et chaque suppression demande une confirmation.
 - Le **manuel d'utilisation** complet se trouve dans [`docs/GUIDE_UTILISATION.md`](docs/GUIDE_UTILISATION.md).
 

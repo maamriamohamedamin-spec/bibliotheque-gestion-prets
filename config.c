@@ -109,7 +109,7 @@ void menu_parametres(void)
     int choix;
     for (;;) {
         ui_effacer_ecran();
-        ui_entete_compact();
+        ui_nav("Paramètres");
         ui_section("PARAMÈTRES");
         afficher_regles();
         printf("\n");
@@ -118,6 +118,7 @@ void menu_parametres(void)
         ui_panneau_item("2", "Réinitialiser les données d'exemple", "Restaure le jeu de données de démonstration");
         ui_panneau_item("0", "Retour au menu principal", "");
         ui_panneau_fin();
+        ui_pied();
 
         if (!ui_saisir_entier("Votre choix", 0, 2, &choix))
             return;

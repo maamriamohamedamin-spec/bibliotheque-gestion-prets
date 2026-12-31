@@ -40,13 +40,21 @@ const char *ui_fond_navy(void);
 const char *ui_fond_navy2(void);
 const char *ui_fond_carte(void);
 const char *ui_fond_or(void);
+const char *ui_fond_rouge(void);
+const char *ui_fond_jaune(void);
+const char *ui_fond_vert(void);
 
 /* --- Habillage --- */
 void ui_banniere(void);
 void ui_entete_compact(void);
+void ui_nav(const char *actif);
+void ui_pied(void);
 void ui_section(const char *titre);
 void ui_cartes(const char *titres[], const char *valeurs[], const char *legendes[],
                const char *styles[], int nb);
+void ui_atouts(void);
+void ui_alerte(const char *symbole, const char *titre, const char *reste,
+               const char *style, const char *fond);
 
 /* --- Panneaux encadres --- */
 void ui_panneau_debut(const char *titre);

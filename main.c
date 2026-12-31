@@ -25,15 +25,14 @@ static void afficher_aide(void)
 static void afficher_tableau_de_bord(int premiere_fois)
 {
     char v_titres[16], v_adherents[16], v_prets[16], v_echeances[16], v_retards[16];
-    const char *titres[] = {"TITRES", "ADHÉRENTS", "PRÊTS", "ÉCHÉANCES", "RETARDS"};
     const char *valeurs[5];
-    const char *legendes[] = {"au catalogue", "inscrits", "en cours", "≤ 3 jours", "en retard"};
-    const char *styles[] = {ui_or(), ui_bleu(), ui_vert(), ui_jaune(), ui_rouge()};
+    const char *legendes[] = {"Titres au catalogue", "Adhérents inscrits", "Prêts en cours",
+                              "Échéances sous 3 jours", "Prêts en retard"};
+    const char *styles[] = {ui_texte(), ui_texte(), ui_texte(), ui_jaune(), ui_rouge()};
 
     if (premiere_fois)
         ui_banniere();
-    else
-        ui_entete_compact();
+    ui_nav("Accueil");
 
     snprintf(v_titres, sizeof v_titres, "%d", livre_nb());
     snprintf(v_adherents, sizeof v_adherents, "%d", adherent_nb());
@@ -47,8 +46,9 @@ static void afficher_tableau_de_bord(int premiere_fois)
     valeurs[4] = v_retards;
 
     printf("\n");
-    ui_cartes(titres, valeurs, legendes, styles, 5);
+    ui_cartes(NULL, valeurs, legendes, styles, 5);
     prets_afficher_alertes();
+    ui_atouts();
 }
 
 static void afficher_menu_principal(void)
@@ -122,6 +122,7 @@ int main(int argc, char **argv)
             }
         }
         afficher_menu_principal();
+        ui_pied();
 
         if (!ui_saisir_entier("Votre choix", 0, 8, &choix))
             break; /* fin de la saisie (Ctrl+D / Ctrl+Z) */

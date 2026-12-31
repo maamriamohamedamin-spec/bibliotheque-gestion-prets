@@ -224,6 +224,7 @@ static void livres_afficher(void)
 
     ui_section("CATALOGUE DES LIVRES");
     ui_info("Recherche par code, titre ou auteur (Entrée pour tout afficher).");
+    ui_info("État : Disponible (x/y) ou Prêté (0/y).");
     if (!ui_saisir_texte("Recherche", terme, sizeof terme, 0))
         return;
 
@@ -414,7 +415,7 @@ void menu_livres(void)
     int choix;
     for (;;) {
         ui_effacer_ecran();
-        ui_entete_compact();
+        ui_nav("Livres");
         ui_section("GESTION DES LIVRES");
         ui_panneau_debut("CATALOGUE DES LIVRES");
         ui_panneau_item("1", "Afficher / rechercher les livres", "Liste et état de disponibilité");
@@ -423,30 +424,31 @@ void menu_livres(void)
         ui_panneau_item("4", "Supprimer un livre", "Interdit si un exemplaire est prêté");
         ui_panneau_item("0", "Retour au menu principal", "");
         ui_panneau_fin();
+        ui_pied();
 
         if (!ui_saisir_entier("Votre choix", 0, 4, &choix))
             return;
         switch (choix) {
         case 1:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Livres");
             livres_afficher();
             break;
         case 2:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Livres");
             livres_ajouter();
             ui_pause();
             break;
         case 3:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Livres");
             livres_modifier();
             ui_pause();
             break;
         case 4:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Livres");
             livres_supprimer();
             ui_pause();
             break;

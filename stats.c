@@ -202,18 +202,17 @@ void menu_statistiques(void)
     char v_prets[16], v_cours[16], v_retards[16], v_amendes[32];
 
     ui_effacer_ecran();
-    ui_entete_compact();
+    ui_nav("");
     ui_section("STATISTIQUES");
     snprintf(v_prets, sizeof v_prets, "%d", pret_nb());
     snprintf(v_cours, sizeof v_cours, "%d", pret_actifs());
     snprintf(v_retards, sizeof v_retards, "%d", pret_compter_retards());
     ui_formater_euros(total_amendes_potentielles(), v_amendes, sizeof v_amendes);
     {
-        const char *titres[] = {"PRÊTS", "EN COURS", "EN RETARD", "AMENDES"};
         const char *valeurs[] = {v_prets, v_cours, v_retards, v_amendes};
-        const char *legendes[] = {"enregistrés", "actifs", "actifs", "potentielles"};
+        const char *legendes[] = {"Prêts enregistrés", "Prêts en cours", "Prêts en retard", "Amendes potentielles"};
         const char *styles[] = {ui_or(), ui_bleu(), ui_rouge(), ui_jaune()};
-        ui_cartes(titres, valeurs, legendes, styles, 4);
+        ui_cartes(NULL, valeurs, legendes, styles, 4);
     }
     afficher_top_livres();
     afficher_top_adherents();

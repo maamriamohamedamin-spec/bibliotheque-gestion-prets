@@ -220,8 +220,8 @@ static int telephone_valide(const char *tel)
 static void adherents_afficher(void)
 {
     static const UiColonne cols[6] = {
-        {"N°", 4, 0}, {"Adhérent", 27, 0}, {"Téléphone", 13, 0},
-        {"Inscription", 11, 0}, {"En cours", 8, 1}, {"Statut", 16, 0}};
+        {"N°", 4, 0}, {"Nom", 21, 0}, {"Téléphone", 11, 0},
+        {"Inscription", 11, 0}, {"Prêts en cours", 14, 1}, {"Statut", 16, 0}};
     char terme[64], num_txt[16], date_txt[16], nb_txt[16], nom[96];
     int *numeros;
     int n, i;
@@ -415,7 +415,7 @@ void menu_adherents(void)
     int choix;
     for (;;) {
         ui_effacer_ecran();
-        ui_entete_compact();
+        ui_nav("Adhérents");
         ui_section("GESTION DES ADHÉRENTS");
         ui_panneau_debut("ADHÉRENTS");
         ui_panneau_item("1", "Afficher / rechercher les adhérents", "Liste, prêts en cours et statut");
@@ -425,36 +425,37 @@ void menu_adherents(void)
         ui_panneau_item("5", "Historique des prêts d'un adhérent", "Tous les prêts, en cours et terminés");
         ui_panneau_item("0", "Retour au menu principal", "");
         ui_panneau_fin();
+        ui_pied();
 
         if (!ui_saisir_entier("Votre choix", 0, 5, &choix))
             return;
         switch (choix) {
         case 1:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Adhérents");
             adherents_afficher();
             break;
         case 2:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Adhérents");
             adherents_ajouter();
             ui_pause();
             break;
         case 3:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Adhérents");
             adherents_modifier();
             ui_pause();
             break;
         case 4:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Adhérents");
             adherents_supprimer();
             ui_pause();
             break;
         case 5:
             ui_effacer_ecran();
-            ui_entete_compact();
+            ui_nav("Adhérents");
             adherents_historique();
             break;
         case 0:
