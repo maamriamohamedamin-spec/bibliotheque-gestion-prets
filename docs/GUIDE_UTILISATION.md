@@ -4,20 +4,38 @@ Ce manuel s'adresse à **l'agent de la bibliothèque**. Il explique, étape par 
 
 ---
 
-## 1. Lancer l'application
+## 2. Lancer l'application
 
 1. Ouvrez le dossier de l'application.
-2. Sous Windows, double-cliquez sur `executable\bibliotheque.exe` (ou, si vous avez compilé le projet, sur `bibliotheque.exe` à la racine).
-   Sous Linux, tapez `make run` dans le dossier du projet.
-3. L'écran d'accueil s'affiche : bannière, **cartes de synthèse**, **alertes du jour** et **menu principal**.
+2. Sous Windows, double-cliquez sur `executable\bibliotheque.exe` : l'**application graphique** s'ouvre dans une fenêtre (onglets et boutons).
+   Si Windows affiche un avertissement, cliquez sur **Informations complémentaires** puis **Exécuter quand même**.
+3. La version console (menus numérotés 1 à 8 + 0) reste disponible avec `executable\bibliotheque-console.exe`, à lancer dans Windows Terminal.
 
-> 💡 Utilisez de préférence **Windows Terminal** (ou une fenêtre de console récente) pour profiter des couleurs et des caractères accentués. Si les couleurs ne s'affichent pas, tapez `bibliotheque.exe --no-color`.
-
-**Au premier lancement**, l'application crée automatiquement un jeu de données d'exemple (8 livres, 4 adhérents, 4 prêts) pour découvrir le fonctionnement. Vous pouvez le remplacer par vos propres données à tout moment.
+**Au premier lancement**, l'application crée automatiquement un jeu de données d'exemple (8 livres, 4 adhérents, 4 prêts) dans le dossier `data/`. Vous pouvez le remplacer par vos propres données à tout moment.
 
 ---
 
-## 2. Lire le tableau de bord
+## 2. Utiliser l'interface graphique (onglets et boutons)
+
+La fenêtre comporte cinq onglets en haut : **Accueil**, **Livres**, **Adhérents**, **Prêts**, **Paramètres**. Un clic sur un onglet change d'écran. La molette de la souris fait défiler la page.
+
+| Onglet | Ce que vous pouvez faire |
+|---|---|
+| **Accueil** | Lire les indicateurs clés (titres, adhérents, prêts en cours, échéances sous 3 jours, retards) et les **alertes du jour** (rouge = retard, jaune = échéance proche). Les boutons du bandeau ouvrent directement *Prêts* ou *Livres*. |
+| **Livres** | Taper dans le champ de recherche pour filtrer en direct (code, titre, auteur, sans tenir compte des accents). Chaque carte indique l'état *Disponible (x/y)* ou *Prêté*. Le bouton **Supprimer** demande une confirmation ; impossible si un exemplaire est prêté. En bas, le formulaire **Ajouter un livre** : code, titre, auteur, catégorie, année, exemplaires, puis **Ajouter**. |
+| **Adhérents** | Rechercher par numéro ou nom. Le bouton **Historique** affiche tous les prêts de l'adhérent sous le tableau. Le bouton **Supprimer** demande une confirmation ; impossible si un prêt est en cours. En bas, **Ajouter un adhérent** : numéro, nom, prénom, téléphone, puis **Ajouter**. |
+| **Prêts** | Choisir le **Livre** et l'**Adhérent** dans les listes déroulantes, puis **Enregistrer le prêt**. Dans « Prêts en cours », **Rendre** enregistre le retour (avec l'amende éventuelle) et **Prolonger** ajoute 7 jours (une seule fois, jamais en retard). |
+| **Paramètres** | Modifier la durée de prêt, le quota, la prolongation et l'amende, puis **Enregistrer**. Le bouton **Réinitialiser les données d'exemple** remet les données de démonstration (confirmation demandée). |
+
+**Messages** : chaque action affiche une notification en bas de la fenêtre : « Prêt enregistré. Retour prévu le … », « Livre rendu avec 54 j de retard. Amende : 27,00 €. », ou un refus : « Livre indisponible… », « Prêt refusé : … a un retard en cours… », « quota atteint… », « Suppression interdite… ».
+
+**Clavier** : `Tab` passe au champ suivant, `Entrée` valide le formulaire en cours, `Échap` ferme une confirmation ou retire le focus.
+
+> Les rubriques suivantes (sections 3 à 14) décrivent la **version console** : mêmes règles, mêmes données, menus numérotés.
+
+---
+
+## 3. Lire le tableau de bord
 
 | Carte | Signification |
 |---|---|
@@ -31,7 +49,7 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 3. Gestion des livres (menu 1)
+## 4. Gestion des livres (menu 1)
 
 | Choix | Action | À savoir |
 |---|---|---|
@@ -42,7 +60,7 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 4. Gestion des adhérents (menu 2)
+## 5. Gestion des adhérents (menu 2)
 
 | Choix | Action | À savoir |
 |---|---|---|
@@ -54,7 +72,7 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 5. Enregistrer un prêt (menu 3)
+## 6. Enregistrer un prêt (menu 3)
 
 1. Le tableau des **livres disponibles** s'affiche (code, titre, auteur, catégorie, stock disponible). Les livres dont tous les exemplaires sont sortis n'apparaissent pas.
 2. Le tableau des **adhérents** indique le nombre de prêts en cours et le statut de chacun.
@@ -72,7 +90,7 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 6. Enregistrer un retour (menu 4)
+## 7. Enregistrer un retour (menu 4)
 
 1. La liste des **prêts en cours** s'affiche avec le numéro de prêt, la date prévue et l'état (`2 j restants`, `Retard 6 j`…).
 2. Tapez le **numéro du prêt** à rendre.
@@ -82,7 +100,7 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 7. Prolonger un prêt (menu 5)
+## 8. Prolonger un prêt (menu 5)
 
 1. La liste des prêts en cours s'affiche. L'astérisque `*` signale un prêt déjà prolongé.
 2. Tapez le **numéro du prêt**.
@@ -92,7 +110,7 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 8. Suivi : prêts en cours, retards, échéances (menu 6)
+## 9. Suivi : prêts en cours, retards, échéances (menu 6)
 
 | Choix | Contenu |
 |---|---|
@@ -104,7 +122,7 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 9. Statistiques (menu 7)
+## 10. Statistiques (menu 7)
 
 - Cartes de synthèse : nombre total de prêts, prêts en cours, prêts en retard, amendes potentielles.
 - **Livres les plus empruntés** (top 5) et **adhérents les plus actifs** (top 5).
@@ -112,7 +130,7 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 10. Paramètres (menu 8)
+## 11. Paramètres (menu 8)
 
 | Choix | Action |
 |---|---|
@@ -121,13 +139,13 @@ Le panneau **ALERTES DU JOUR** liste les retards (en rouge, avec l'amende) et le
 
 ---
 
-## 11. Quitter (menu 0)
+## 12. Quitter (menu 0)
 
 Toutes les données sont enregistrées automatiquement à chaque modification et à la fermeture. Vous pouvez aussi fermer la fenêtre ou appuyer sur `Ctrl+Z` puis Entrée (Windows) / `Ctrl+D` (Linux) : l'application enregistre et s'arrête proprement.
 
 ---
 
-## 12. Où sont enregistrées les données ?
+## 13. Où sont enregistrées les données ?
 
 | Fichier | Contenu |
 |---|---|
@@ -141,7 +159,7 @@ Toutes les données sont enregistrées automatiquement à chaque modification et
 
 ---
 
-## 13. Questions fréquentes
+## 14. Questions fréquentes
 
 **Les couleurs ne s'affichent pas ou les cadres sont décalés.**
 Utilisez Windows Terminal (recommandé) et agrandissez la fenêtre à au moins 100 colonnes. Vous pouvez aussi lancer `bibliotheque.exe --no-color` pour un affichage sans couleurs.
