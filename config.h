@@ -14,6 +14,5 @@ typedef struct {
 void config_defaut(void);
 Config *config_get(void);
 int config_valider(const Config *c, char *msg, size_t taille);
-void menu_parametres(void);
 
 #endif

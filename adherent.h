@@ -30,6 +30,5 @@ int  adherent_supprimer(int numero);                      /* 0 ok, -1 introuvabl
 int  adherent_rechercher(const char *terme, int *numeros, int max);
 int  adherent_charger(const Adherent *tab, int n);
 void adherent_nom_complet(int numero, char *buf, size_t taille);
-void menu_adherents(void);
 
 #endif

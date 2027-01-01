@@ -33,6 +33,5 @@ int  livre_modifier(int code, const Livre *modifs); /* 0 ok, -1 introuvable, -2 
 int  livre_supprimer(int code);                    /* 0 ok, -1 introuvable, -2 prete */
 int  livre_rechercher(const char *terme, int *codes, int max);
 int  livre_charger(const Livre *tab, int n);
-void menu_livres(void);
 
 #endif

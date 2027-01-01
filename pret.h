@@ -60,11 +60,4 @@ int  pret_prolonger(int id_pret, Pret *resultat, char *msg, size_t taille_msg);
 int  pret_ajouter_exemple(const Pret *p);
 int  pret_charger(const Pret *tab, int n);
 
-void prets_afficher_alertes(void);
-void pret_afficher_historique_adherent(int numero_adherent);
-void prets_enregistrer_pret(void);
-void prets_enregistrer_retour(void);
-void prets_prolonger(void);
-void prets_menu_suivi(void);
-
 #endif

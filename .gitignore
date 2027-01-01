@@ -15,6 +15,3 @@ data/*.bak
 .freebuff/
 outils-doc/
 _rapport.html
-
-# Version console fournie aussi comme livrable
-!executable/bibliotheque-console.exe

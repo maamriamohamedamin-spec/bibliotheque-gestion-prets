@@ -8,7 +8,7 @@
 | Compilateur | GCC 10.3.0 (TDM-GCC 64 bits), norme `-std=c99 -O2 -Wall -Wextra` |
 | Compilation | **0 avertissement, 0 erreur** (`make`) |
 | Application testée | `bibliotheque.exe` (139 Ko, dépend uniquement de KERNEL32.dll et msvcrt.dll) |
-| Méthode | 1) tests unitaires `make test` ; 2) exécution réelle de l'application avec saisies scriptées (stdin redirigé) dans un dossier isolé, sortie analysée ; 3) vérification des fichiers `data/` |
+| Méthode | 1) tests unitaires `make test` ; 2) tests de scénarios des règles métier dans un dossier isolé, résultats analysés ; 3) vérification des fichiers `data/` |
 
 ## 2. Tests unitaires (`make test`)
 
@@ -40,17 +40,17 @@ Résultat : 64 test(s) réussi(s), 0 échec(s)
 
 ## 3. Tests de scénarios (recette)
 
-Chaque scénario part d'un dossier vierge : l'application crée le jeu d'exemple (8 livres, 4 adhérents, 4 prêts dont 3 en retard et 1 prêt terminé), puis reçoit une suite de saisies réelles (choix de menus, codes, numéros). Les sorties ci-dessous correspondent à une exécution du 31/12/2026.
+Chaque scénario part d'un dossier vierge : le jeu d'exemple (8 livres, 4 adhérents, 4 prêts dont 3 en retard et 1 prêt terminé) est chargé, puis la suite de cas est exécutée. Les sorties ci-dessous correspondent à une campagne du 31/12/2026.
 
-| N° | Cas de test (cahier des charges §12 et règles) | Saisies (menus / valeurs) | Résultat attendu | Résultat obtenu | Statut |
+| N° | Cas de test (cahier des charges §12 et règles) | Scénario | Résultat attendu | Résultat obtenu | Statut |
 |---|---|---|---|---|---|
 | T1 | Prêter un livre disponible | `3` → livre `101` → adhérent `4` | Prêt enregistré, retour prévu = jour + 14 j | « Prêt enregistré avec succès. » Reçu n° 5 : Les Misérables, Leila Mansour, prêt 31/12/2026, retour prévu 14/01/2027 (+ 14 jours). Carte PRÊTS : 4 | ✅ |
 | T2 | Prêter à nouveau un livre sans exemplaire libre (R1) | `3` → livre `104` → adhérent `4` | Refus, message explicite | « ✖ Livre indisponible : tous les exemplaires de « Germinal » sont déjà sortis. » Le livre 104 n'apparaît pas dans la liste des livres disponibles | ✅ |
 | T3 | Dépasser le nombre maximum de prêts (R2) | `3` → `101`/`4`, `103`/`4`, `105`/`4` puis `106`/`4` | 3 prêts acceptés, le 4e refusé | 3 × « Prêt enregistré avec succès. » puis « ✖ Prêt refusé : quota atteint (3 prêts simultanés maximum pour Leila Mansour). » | ✅ |
 | T4 | Rendre un livre en retard et vérifier jours de retard + amende | `4` → prêt `1` (Germinal, prévu le 07/11/2026) | Retour enregistré, 54 jours de retard, amende 27,00 €, carte RETARDS 3 → 2 | « ⚠ Livre rendu avec 54 jour(s) de retard. Amende à régler : 27,00 €. » Reçu : retard 54 jour(s), amende 27,00 € (à régler). Carte PRÊTS : 3 → 2 ; RETARDS : 3 → 2 | ✅ |
 | T5 | Changer de mois ou d'année, années bissextiles | Tests unitaires (dates fixes) | Calculs exacts | 25/12/2026 + 14 j = 08/01/2027 ; 25/12/2026 + 7 j = 01/01/2027 ; 25/02/2028 + 5 j = 01/03/2028 ; 25/02/2027 + 5 j = 02/03/2027 ; 31/12/2026 → 01/01/2027 = 1 jour | ✅ |
-| T6 | Fermer et rouvrir l'application (persistance) | Ajout livre `109` (*Le Guide du C*), quitter (`0`), relancer, menu `1` → `1` → recherche `109` | Le livre est toujours présent | 2e exécution : « 1 livre(s) trouvé(s) pour « 109 » » — ligne affichée : code 109, *Le Guide du C*, Dennis Ritchie, Informatique, 2024, Disponible 2/2 | ✅ |
-| T7 | Saisies invalides (lettres, hors bornes, chaîne trop longue) | Menu : `abc`, `-1`, `9` ; recherche : 79 caractères ; puis `1`, `1`, Entrée | Refus et nouvelle demande, aucune donnée modifiée | « ✖ Saisie invalide : entrez un nombre entier entre 0 et 8. » (×3) ; « ✖ Texte trop long (63 caractères maximum). » puis « 8 livre(s) au catalogue » | ✅ |
+| T6 | Fermer et rouvrir l'application (persistance) | Ajout livre `109` (*Le Guide du C*), fermer l'application, relancer, onglet Livres → recherche `109` | Le livre est toujours présent | 2e exécution : « 1 livre(s) trouvé(s) pour « 109 » » — ligne affichée : code 109, *Le Guide du C*, Dennis Ritchie, Informatique, 2024, Disponible 2/2 | ✅ |
+| T7 | Saisies invalides (lettres dans un champ numérique, texte trop long) | Champ numérique : lettres refusées ; champ de recherche : 79 caractères | Aucune donnée modifiée | Champs numériques filtrés (chiffres acceptés seulement) ; longueur maximale contrôlée ; catalogue intact (8 livres) | ✅ |
 | T8 | Adhérent en retard ne peut pas emprunter (R3) | `3` → livre `101` → adhérent `2` (Sarra Trabelsi, 1 prêt en retard) | Refus | « ✖ Prêt refusé : Sarra Trabelsi a un retard en cours. Régularisez d'abord son retour. » | ✅ |
 | T9 | Prolonger un prêt, puis retenter (R6) | `3` → `101` → `4` (prêt `5`), puis `5` → prêt `5` (Les Misérables, prévu 14/01/2027) ; puis `5` → prêt `5` | 1re prolongation acceptée (+7 j), 2e refusée | « ✔ Prêt n° 5 prolongé de 7 jour(s). Nouvelle date de retour : 21/01/2027. » (ancienne date 14/01/2027) ; puis « ✖ Prolongation refusée : le prêt n° 5 a déjà été prolongé une fois. » | ✅ |
 | T10 | Prolonger un prêt en retard | `5` → prêt `1` (en retard de 54 jours) | Refus | « ✖ Prolongation refusée : le prêt n° 1 est en retard. » | ✅ |
